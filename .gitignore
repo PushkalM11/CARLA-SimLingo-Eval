@@ -1,0 +1,14 @@
+# Local simulator and model assets. These are downloaded during setup and must not be committed.
+carla-sim/
+fail2drive/f2d_carla/
+simlingo/simlingo_checkpoint/
+
+# Runtime outputs and local configuration.
+close-loop-eval/outputs/
+keys.env
+
+# Python/editor by-products.
+**/__pycache__/
+*.py[cod]
+.vscode/
+.idea/

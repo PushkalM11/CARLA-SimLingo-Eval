@@ -1,0 +1,84 @@
+# Close-loop — simlingo INFERENCE container (SimLingo VLA, InternVL2, py3.8).
+#
+# PER-MODEL: loads SimLingo once and serves control requests over a TCP socket. The
+# entrypoint is the MODEL FILE (clients/simlingo/inference.py), which hands its engine to
+# the shared harness.serve — the harness is never modified per model. Host networking +
+# 127.0.0.1 loopback (no published port). Shares the `name: vla-carla` project.
+#
+# Prereq — clone the checkpoint (once) to the default location; no export needed:
+#   git clone https://huggingface.co/RenzKa/simlingo ./../simlingo/simlingo_checkpoint
+# The defaults below already point at .../simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt.
+# Only set SIMLINGO_CKPT_HOST / SIMLINGO_CKPT_PATH if you cloned elsewhere or use another epoch.
+#
+# Selecting a model == launching its compose file (no CLOSE_LOOP_MODEL env var):
+#   docker compose -f close-loop-eval/docker-compose/simlingo.yml up --build
+#   # (logs "model loaded, listening on 127.0.0.1:9911" when ready)
+
+name: vla-carla
+
+services:
+  simlingo:
+    build:
+      context: ./../../
+      dockerfile: Dockerfile.simlingo
+      args:
+        CUDA_IMAGE_TAG: 12.1.1-devel-ubuntu22.04
+        SKIP_FLASH_ATTN: 0
+    image: docker.io/pushkalm11/carla-vla:simlingo
+    container_name: simlingo
+    restart: "unless-stopped"
+
+    env_file:
+      - path: ./../../keys.env
+        required: false
+
+    network_mode: host
+
+    # Pinned to specific GPU via device_ids below.
+    # gpus: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0']
+              capabilities: [gpu]
+
+    working_dir: /workspace/close-loop-eval/clients/simlingo
+
+    volumes:
+      - ./../../simlingo:/workspace/simlingo
+      - ./../../close-loop-eval:/workspace/close-loop-eval
+      - simlingo-hf-cache:/cache
+
+    environment:
+      - CUDA_HOME=/usr/local/cuda
+      # - NVIDIA_VISIBLE_DEVICES=all   # was: all — pinned to specific GPU below
+      - NVIDIA_VISIBLE_DEVICES=0
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - HF_HOME=/cache/huggingface
+      - TORCH_HOME=/cache/torch
+      - PYTHONPATH=/workspace/close-loop-eval/clients:/workspace/close-loop-eval/clients/simlingo:/workspace/simlingo:/workspace/simlingo/team_code:/workspace/simlingo/scenario_runner_autopilot/srunner/tests/carla_mocks
+      - INFERENCE_HOST=127.0.0.1
+      - INFERENCE_PORT=9911
+
+      - SIMLINGO_CKPT_PATH=/workspace/simlingo/simlingo_checkpoint/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt
+      - SIMLINGO_HYDRA_CONFIG=
+      - SIMLINGO_NAV_MODE=target_point
+      # - SIMLINGO_NAV_MODE=command
+      - SIMLINGO_USE_COT=1
+      - SIMLINGO_PRETRAINED_DIR=/workspace/simlingo/pretrained
+
+    entrypoint:
+      - /opt/conda/envs/simlingo/bin/python
+      - /workspace/close-loop-eval/clients/simlingo/inference.py
+    command: []
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+volumes:
+  simlingo-hf-cache:

@@ -1,0 +1,352 @@
+<routes>
+  <!-- Base_Animals_0081 -->
+  <route id="81" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1768.3" y="-899.9" z="153.5"/>
+      <position x="-1671.2" y="-820.7" z="153.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-1705.6" y="-867.4" z="153.1" yaw="41.8"/>
+        <walker value="walker.pedestrian.0019"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_BadParking_0006 -->
+  <route id="6" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="3859.8" y="1295.9" z="179.9"/>
+      <position x="3549.7" y="1295.4" z="177.6"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ParkedObstacleTwoWays_0" type="ParkedObstacleTwoWays">
+        <distance value="75"/>
+        <frequency from="60" to="60"/>
+        <trigger_point x="3794.4" y="1295.8" z="179.8" yaw="180.1"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_ConstructionPermutations_0016 -->
+  <route id="16" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="2885.7" y="1528.6" z="171.0"/>
+      <position x="2886.1" y="1322.0" z="169.5"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ConstructionObstacleTwoWays_0" type="ConstructionObstacleTwoWays">
+        <distance value="30"/>
+        <frequency from="80" to="80"/>
+        <trigger_point x="2885.8" y="1505.6" z="170.8" yaw="270.1"/>
+        <speed value="50"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_CustomObstacles_0026 -->
+  <route id="26" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1021.9" y="5832.2" z="146.3"/>
+      <position x="-1371.5" y="5800.7" z="146.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ParkedObstacle_0" type="ParkedObstacle">
+        <distance value="80"/>
+        <direction value="right"/>
+        <speed value="80"/>
+        <trigger_point x="-1114.4" y="5819.3" z="145.9" yaw="-173.1"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_HardBrake_0036 -->
+  <route id="36" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="753.1" y="-589.6" z="149.3"/>
+      <position x="1081.5" y="-86.0" z="148.4"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="HardBreakRoute_0" type="HardBreakRoute">
+        <trigger_point x="932.1" y="-357.7" z="148.7" yaw="56.6"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_ObscuredStop_0046 -->
+  <route id="46" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1890.5" y="-512.6" z="158.4"/>
+      <position x="-1780.4" y="-582.8" z="156.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ObscuredStopSign" type="ObscuredStopSign">
+        <prop value="none"/>
+        <trigger_point x="-1855.3" y="-524.1" z="157.7" yaw="-24.0"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_PassableObstacles_0061 -->
+  <route id="61" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="3138.3" y="4588.9" z="186.4"/>
+      <position x="3139.7" y="4469.9" z="186.9"/>
+    </waypoints>
+    <scenarios/>
+  </route>
+  <!-- Base_PedestrianOtherBlocker_0071 -->
+  <route id="71" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1790.7" y="5313.0" z="157.9"/>
+      <position x="-1942.0" y="5124.3" z="165.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <walker value="walker.pedestrian.0040"/>
+        <distance value="8"/>
+        <direction value="right"/>
+        <trigger_point x="-1849.5" y="5223.9" z="161.1" yaw="232.4"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Base_RightConstruction_0091 -->
+  <route id="91" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="2728.2" y="4783.1" z="174.9"/>
+      <position x="2730.8" y="4624.0" z="177.7"/>
+    </waypoints>
+    <scenarios/>
+  </route>
+  <!-- Base_Wall_0096 -->
+  <route id="96" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="2794.4" y="-566.6" z="161.2"/>
+      <position x="2584.5" y="-613.1" z="157.0"/>
+    </waypoints>
+    <scenarios/>
+  </route>
+  <!-- Generalization_Animals_1081 -->
+  <route id="1081" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1768.3" y="-899.9" z="153.5"/>
+      <position x="-1671.2" y="-820.7" z="153.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-1705.6" y="-867.4" z="153.1" yaw="41.8"/>
+        <walker value="walker.animal.1006"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_BadParking_1006 -->
+  <route id="1006" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="3859.8" y="1295.9" z="179.9"/>
+      <position x="3549.7" y="1295.4" z="177.6"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="BadParkingObstacleTwoWays" type="BadParkingObstacleTwoWays">
+        <vehicle value="vehicle.tesla.model3"/>
+        <y value="1"/>
+        <yaw value="170"/>
+        <distance value="75"/>
+        <frequency from="60" to="60"/>
+        <trigger_point x="3794.4" y="1295.8" z="179.8" yaw="180.1"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_ConstructionPermutations_1016 -->
+  <route id="1016" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="2885.7" y="1528.6" z="171.0"/>
+      <position x="2886.1" y="1322.0" z="169.5"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="PermutedConstructionObstacleTwoWays" type="PermutedConstructionObstacleTwoWays">
+        <cones value="0000000"/>
+        <debris value="none"/>
+        <distance value="30"/>
+        <frequency from="80" to="80"/>
+        <trigger_point x="2885.8" y="1505.6" z="170.8" yaw="270.1"/>
+        <speed value="50"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_CustomObstacles_1026 -->
+  <route id="1026" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1021.9" y="5832.2" z="146.3"/>
+      <position x="-1371.5" y="5800.7" z="146.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="CustomObstacle" type="CustomObstacle">
+        <objects a="id=static.prop.trafficcone01 x=0.00 y=1.20 yaw=0.00"/>
+        <distance value="80"/>
+        <direction value="right"/>
+        <speed value="80"/>
+        <trigger_point x="-1114.4" y="5819.3" z="145.9" yaw="-173.1"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_HardBrake_1036 -->
+  <route id="1036" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="753.1" y="-589.6" z="149.3"/>
+      <position x="1081.5" y="-86.0" z="148.4"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="HardBrakeNoLights" type="HardBrakeNoLights">
+        <trigger_point x="932.1" y="-357.7" z="148.7" yaw="56.6"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_ObscuredStop_1046 -->
+  <route id="1046" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1890.5" y="-512.6" z="158.4"/>
+      <position x="-1780.4" y="-582.8" z="156.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ObscuredStopSign" type="ObscuredStopSign">
+        <prop value="static.prop.dirt"/>
+        <trigger_point x="-1855.3" y="-524.1" z="157.7" yaw="-24.0"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_PassableObstacles_1061 -->
+  <route id="1061" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="3138.3" y="4588.9" z="186.4"/>
+      <position x="3139.7" y="4469.9" z="186.9"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="PassableObstacle" type="CustomObstacle">
+        <objects a="id=static.prop.clothesline x=0.00 y=2.20 z=0.4 yaw=0.00" b="id=static.prop.clothesline x=0.00 y=-2.20 z=0.4 yaw=180.00"/>
+        <distance value="60"/>
+        <trigger_point x="3138.5" y="4572.0" z="186.5" yaw="270.7"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_PedestrianOtherBlocker_1071 -->
+  <route id="1071" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1790.7" y="5313.0" z="157.9"/>
+      <position x="-1942.0" y="5124.3" z="165.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <blocker_model value="static.prop.advertisement"/>
+        <walker value="walker.pedestrian.0040"/>
+        <distance value="8"/>
+        <direction value="right"/>
+        <trigger_point x="-1849.5" y="5223.9" z="161.1" yaw="232.4"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_RightConstruction_1091 -->
+  <route id="1091" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="2728.2" y="4783.1" z="174.9"/>
+      <position x="2730.8" y="4624.0" z="177.7"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ConstructionObstacleRightLane" type="ConstructionObstacleRightLane">
+        <distance value="40"/>
+        <direction value="right"/>
+        <y_offset value="0.25"/>
+        <trigger_point x="2728.6" y="4757.9" z="175.4" yaw="270.9"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <!-- Generalization_Wall_1096 -->
+  <route id="1096" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="2794.4" y="-566.6" z="161.2"/>
+      <position x="2584.5" y="-613.1" z="157.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="RoadBlocked" type="RoadBlocked">
+        <distance value="70"/>
+        <objects a="id=static.prop.screenshot2 x=0 y=0 z=2 yaw=90 roll=90"/>
+        <trigger_point x="2693.1" y="-585.4" z="159.0" yaw="196.0"/>
+      </scenario>
+    </scenarios>
+  </route>
+</routes>

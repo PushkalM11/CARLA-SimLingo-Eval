@@ -1,0 +1,76 @@
+# SimLingo — close-loop INFERENCE image (InternVL2 VLA, Python 3.8, CUDA 12.1).
+#
+# Builds the SimLingo conda environment following the upstream recipe
+# (simlingo/README.md "Setup"): create the env from environment.yaml, then install
+# flash-attn separately. The close-loop client + the simlingo repo are VOLUME-MOUNTED at
+# run time (see docker-compose.simlingo.yml), so only environment.yaml is copied in.
+#
+# Build from the repository root (simlingo/ submodule must be present):
+#   docker build -f Dockerfile.simlingo -t simlingo-closeloop .
+#
+# Optional build-args:
+#   --build-arg CUDA_IMAGE_TAG=12.1.1-devel-ubuntu22.04   (default; needs nvcc for flash-attn)
+#   --build-arg SKIP_FLASH_ATTN=1                          (skip flash-attn; InternVL2 falls back to sdpa)
+
+ARG CUDA_IMAGE_TAG=12.1.1-devel-ubuntu22.04
+FROM docker.io/nvidia/cuda:${CUDA_IMAGE_TAG}
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    CUDA_HOME=/usr/local/cuda \
+    MAX_JOBS=8 \
+    MAMBA_ROOT_PREFIX=/opt/conda \
+    PATH=/opt/conda/envs/simlingo/bin:/opt/conda/bin:/usr/local/cuda/bin:${PATH}
+
+# libgl1 / libglib2.0 satisfy opencv-python; ninja/build-essential build flash-attn.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    curl \
+    git \
+    ninja-build \
+    pkg-config \
+    ffmpeg \
+    bzip2 \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# micromamba (drop-in conda) to solve the pinned environment.yaml.
+RUN curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj -C /usr/local/bin --strip-components=1 bin/micromamba
+
+WORKDIR /opt/build
+COPY simlingo/environment.yaml /opt/build/environment.yaml
+
+# Create the env exactly as upstream does (environment.yaml pins torch==2.2.0 + all deps).
+RUN micromamba create -y -n simlingo -f /opt/build/environment.yaml && \
+    micromamba clean -a -y
+
+ARG SKIP_FLASH_ATTN=0
+# flash-attn must see torch already installed (no build isolation); + close-loop's msgpack.
+RUN /opt/conda/envs/simlingo/bin/pip install --no-cache-dir "msgpack>=1.0" && \
+    if [ "${SKIP_FLASH_ATTN}" != "1" ]; then \
+      /opt/conda/envs/simlingo/bin/pip install --no-cache-dir --no-build-isolation flash-attn==2.7.0.post2; \
+    fi
+
+# X11 runtime libs the (non-headless) opencv-python from environment.yaml links at import
+# (libSM.so.6 etc.). Placed last so the expensive conda/flash-attn layers stay cached.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONUNBUFFERED=1
+
+ARG UID=1000
+ARG GID=1000
+RUN groupadd -g ${GID} appuser 2>/dev/null || true \
+ && useradd -m -u ${UID} -g ${GID} -s /bin/bash appuser \
+ && mkdir -p /cache && chown -R ${UID}:${GID} /cache
+
+ENV HOME=/home/appuser \
+    HF_HOME=/cache/huggingface \
+    TORCH_HOME=/cache/torch
+USER appuser
+
+CMD ["sleep", "infinity"]

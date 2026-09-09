@@ -1,0 +1,95 @@
+# Close-loop learned SimLingo decoder-query-noise experiment.
+# GPU is intentionally configurable; GPU 0 is the default.
+# Start: SIMLINGO_NOISY_GPU=0 docker compose -f close-loop-eval/docker-compose/simlingo-noisy.yml up --build
+
+name: vla-carla-noisy-queries
+
+services:
+  garage-noisy-queries:
+    build:
+      context: ./../../
+      dockerfile: Dockerfile.carla
+    image: docker.io/pushkalm11/carla-vla:carla-autopilot
+    container_name: garage-noisy-queries
+    userns_mode: "keep-id:uid=1000,gid=1000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['${SIMLINGO_NOISY_GPU:-0}']
+              capabilities: [gpu]
+    working_dir: /workspace/close-loop-eval/server
+    volumes:
+      - ../../carla-sim:/carla
+      - ../../carla-garage:/workspace/carla-garage
+      - ../../close-loop-eval:/workspace/close-loop-eval
+      - ../../fail2drive:/workspace/fail2drive
+      - ../../bench2drive:/workspace/bench2drive
+    environment:
+      - CARLA_ROOT=/carla
+      - WORK_DIR=/workspace/carla-garage
+      - LEADERBOARD_ROOT=/workspace/carla-garage/leaderboard_autopilot
+      - SCENARIO_RUNNER_ROOT=/workspace/carla-garage/scenario_runner_autopilot
+      - PYTHONPATH=/carla/PythonAPI/carla:/workspace/carla-garage/scenario_runner_autopilot:/workspace/carla-garage/leaderboard_autopilot:/workspace/carla-garage:/workspace/carla-garage/team_code:/workspace/close-loop-eval/clients:/workspace/close-loop-eval/server
+      - CHALLENGE_TRACK_CODENAME=MAP
+      - NVIDIA_VISIBLE_DEVICES=${SIMLINGO_NOISY_GPU:-0}
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+      - XDG_RUNTIME_DIR=/tmp
+      - INFERENCE_HOST=127.0.0.1
+      - INFERENCE_PORT=9911
+      - RESUME=${RESUME:-1}
+    command: [bash, -lc, /workspace/close-loop-eval/server/scripts/expt_simlingo_noise_queries.sh]
+
+  simlingo-noisy-queries:
+    build:
+      context: ./../../
+      dockerfile: Dockerfile.simlingo
+      args:
+        CUDA_IMAGE_TAG: 12.1.1-devel-ubuntu22.04
+        SKIP_FLASH_ATTN: 0
+    image: docker.io/pushkalm11/carla-vla:simlingo-noisy-queries
+    container_name: simlingo-noisy-queries
+    restart: "unless-stopped"
+    depends_on: [garage-noisy-queries]
+    env_file:
+      - path: ./../../keys.env
+        required: false
+    network_mode: "service:garage-noisy-queries"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['${SIMLINGO_NOISY_GPU:-0}']
+              capabilities: [gpu]
+    working_dir: /workspace/close-loop-eval/clients/simlingo
+    volumes:
+      - ./../../simlingo:/workspace/simlingo
+      - ./../../close-loop-eval:/workspace/close-loop-eval
+      - simlingo-hf-cache:/cache
+    environment:
+      - CUDA_HOME=/usr/local/cuda
+      - NVIDIA_VISIBLE_DEVICES=${SIMLINGO_NOISY_GPU:-0}
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - HF_HOME=/cache/huggingface
+      - TORCH_HOME=/cache/torch
+      - PYTHONPATH=/workspace/close-loop-eval/clients:/workspace/close-loop-eval/clients/simlingo:/workspace/simlingo:/workspace/simlingo/team_code:/workspace/simlingo/scenario_runner_autopilot/srunner/tests/carla_mocks
+      - INFERENCE_HOST=127.0.0.1
+      - INFERENCE_PORT=9911
+      - SIMLINGO_CKPT_PATH=/workspace/simlingo/simlingo_checkpoint/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt
+      - SIMLINGO_HYDRA_CONFIG=
+      - SIMLINGO_NAV_MODE=target_point
+      - SIMLINGO_USE_COT=1
+      - SIMLINGO_PRETRAINED_DIR=/workspace/simlingo/pretrained
+    entrypoint: [/opt/conda/envs/simlingo/bin/python, /workspace/close-loop-eval/clients/simlingo/trajectory-gen/noisy_queries/inference.py]
+    command: []
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+volumes:
+  simlingo-hf-cache:

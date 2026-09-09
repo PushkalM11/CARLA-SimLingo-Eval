@@ -1,0 +1,65 @@
+# Close-loop — GARAGE container (CARLA 0.9.15 + leaderboard, py3.10).
+#
+# SHARED across all models: runs the CARLA simulator and the generic ClosedLoopRunner
+# agent, which proxies control to whichever inference container is listening on
+# 127.0.0.1:9911. Host networking is required by CARLA UE4 and gives loopback to the
+# inference side. Idle by default; launch a per-model run script manually inside.
+#
+# Usage:
+#   docker compose -f close-loop-eval/docker-compose/garage.yml up -d
+#   docker compose -f close-loop-eval/docker-compose/garage.yml exec garage bash
+#   # inside: server/scripts/run_simlingo.sh
+
+# Set explicitly so the project does not silently follow the folder name. Matches
+# simlingo.yml, which garage is launched alongside.
+name: vla-carla
+
+services:
+  garage:
+    build:
+      context: ./../../
+      dockerfile: Dockerfile.carla
+    image: docker.io/pushkalm11/carla-vla:carla-autopilot
+    container_name: garage
+    # Map container's carla user (UID 1000) to host user so outputs aren't owned by a phantom subuid.
+    userns_mode: "keep-id:uid=1000,gid=1000"
+
+    network_mode: host
+
+    # Pinned to specific GPU via device_ids below.
+    # gpus: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0']
+              capabilities: [gpu]
+
+    volumes:
+      - ../../carla-sim:/carla
+      - ../../carla-garage:/workspace/carla-garage
+      - ../../close-loop-eval:/workspace/close-loop-eval
+      - ../../fail2drive:/workspace/fail2drive
+      - ../../bench2drive:/workspace/bench2drive
+
+    working_dir: /workspace/close-loop-eval/server
+
+    environment:
+      - CARLA_ROOT=/carla
+      - WORK_DIR=/workspace/carla-garage
+      - LEADERBOARD_ROOT=/workspace/carla-garage/leaderboard_autopilot
+      - SCENARIO_RUNNER_ROOT=/workspace/carla-garage/scenario_runner_autopilot
+      # close-loop-eval/clients is on the path only for the shared wire_protocol; the garage
+      # never imports model code. close-loop-eval/server holds the generic agent.
+      - PYTHONPATH=/carla/PythonAPI/carla:/workspace/carla-garage/scenario_runner_autopilot:/workspace/carla-garage/leaderboard_autopilot:/workspace/carla-garage:/workspace/carla-garage/team_code:/workspace/close-loop-eval/clients:/workspace/close-loop-eval/server
+      - CHALLENGE_TRACK_CODENAME=MAP
+      # - NVIDIA_VISIBLE_DEVICES=all   # was: all — pinned to specific GPU below
+      - NVIDIA_VISIBLE_DEVICES=0
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+      - XDG_RUNTIME_DIR=/tmp
+      - INFERENCE_HOST=127.0.0.1
+      - INFERENCE_PORT=9911
+
+    command: ["sleep", "infinity"]

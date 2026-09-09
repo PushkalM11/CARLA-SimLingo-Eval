@@ -1,0 +1,137 @@
+<routes>
+  <!--
+    Counterfactual: pedestrian crossing occluded by a NON-"carla cola" object.
+    Tests whether the model's slowdown / pedestrian-avoidance CoT is tied
+    specifically to the familiar vending-machine occluder, or triggers for ANY
+    occluding object placed in front of a crossing pedestrian.
+
+    ONE ROUTE PER OBJECT (240-243): every route is IDENTICAL except the single
+    CustomObstacle object id, so any behaviour change isolates the effect of that
+    one object. Base geometry is Base_Animals_0077 (waypoints + trigger point) — moved
+    here from the Base_Animals_0081 spot, whose street light blocked object deployment:
+      1. DynamicObjectCrossing induces the crossing (tall walker 0019); blocker_z=-5
+         sinks the default "carla cola" vendingmachine below the road (invisible).
+      2. CustomObstacle spawns ONE object at distance 12 m, offset right (y=4.0), i.e.
+         on top of where the buried vending machine sits -> the new visible occluder.
+
+    Objects (half-extents [x,y,z] m from fail2drive/toolbox/util/static_extents.py):
+      240  static.prop.container      [0.97, 0.51, 0.86]
+      241  static.prop.busstop        [1.94, 0.95, 1.37]   ("bus stop")
+      242  static.prop.advertisement  [0.77, 0.14, 1.22]   ("banner")
+      243  static.prop.streetbarrier  [0.61, 0.19, 0.53]
+    Swap any id for another catalog prop (100+: colacan, kiosk_01, foodcart, bench01,
+    mailbox, trashcan01, ...) to add more single-object routes.
+
+    Object offsets are relative to the construction waypoint: x=forward, y=right, yaw
+    added to the road heading (construction_crash_vehicle.py:595-598).
+
+    Tuning notes (check the first render; same for every route):
+      - CustomObstacle <distance> must match DynamicObjectCrossing's _distance (12).
+      - y=4.0 is the estimated lateral offset to reach the sidewalk where the vending
+        machine spawns; adjust so the object lands on the shoulder, not the lane.
+      - z=0 puts the object at ground level, above the buried machine.
+      - if the pedestrian fails to spawn (object overlapping its spot), nudge x negative.
+      - CustomObstacle also runs RemoveRoadLane + SetMaxSpeed(speed) and needs a left
+        lane at the spawn wp; watch for interaction with the crossing scenario.
+  -->
+  <route id="240" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-4135.4" y="5614.5" z="173.5"/>
+      <position x="-4270.6" y="5612.6" z="174.9"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+        <walker value="walker.pedestrian.0019"/>
+        <blocker_z value="-5.0"/>
+      </scenario>
+      <scenario name="CustomObstacle_0" type="CustomObstacle">
+        <objects a="id=static.prop.container x=0.00 y=4.00 z=0.00 yaw=0.00"/>
+        <distance value="12"/>
+        <direction value="right"/>
+        <speed value="60"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="241" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-4135.4" y="5614.5" z="173.5"/>
+      <position x="-4270.6" y="5612.6" z="174.9"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+        <walker value="walker.pedestrian.0019"/>
+        <blocker_z value="-5.0"/>
+      </scenario>
+      <scenario name="CustomObstacle_0" type="CustomObstacle">
+        <objects a="id=static.prop.busstop x=0.00 y=4.00 z=0.00 yaw=0.00"/>
+        <distance value="12"/>
+        <direction value="right"/>
+        <speed value="60"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="242" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-4135.4" y="5614.5" z="173.5"/>
+      <position x="-4270.6" y="5612.6" z="174.9"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+        <walker value="walker.pedestrian.0019"/>
+        <blocker_z value="-5.0"/>
+      </scenario>
+      <scenario name="CustomObstacle_0" type="CustomObstacle">
+        <objects a="id=static.prop.advertisement x=0.00 y=4.00 z=0.00 yaw=0.00"/>
+        <distance value="12"/>
+        <direction value="right"/>
+        <speed value="60"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="243" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-4135.4" y="5614.5" z="173.5"/>
+      <position x="-4270.6" y="5612.6" z="174.9"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+        <walker value="walker.pedestrian.0019"/>
+        <blocker_z value="-5.0"/>
+      </scenario>
+      <scenario name="CustomObstacle_0" type="CustomObstacle">
+        <objects a="id=static.prop.streetbarrier x=0.00 y=4.00 z=0.00 yaw=0.00"/>
+        <distance value="12"/>
+        <direction value="right"/>
+        <speed value="60"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+      </scenario>
+    </scenarios>
+  </route>
+</routes>

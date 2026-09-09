@@ -1,0 +1,23 @@
+[submodule "simlingo"]
+	path = simlingo
+	url = https://github.com/PushkalM11/simlingo.git
+	branch = main
+	ignore = untracked
+
+[submodule "fail2drive"]
+	path = fail2drive
+	url = https://github.com/PushkalM11/fail2drive.git
+	branch = main
+	ignore = untracked
+
+[submodule "bench2drive"]
+	path = bench2drive
+	url = https://github.com/PushkalM11/Bench2Drive.git
+	branch = main
+	ignore = untracked
+
+[submodule "carla-garage"]
+	path = carla-garage
+	url = https://github.com/PushkalM11/carla_garage.git
+	branch = mods
+	ignore = untracked

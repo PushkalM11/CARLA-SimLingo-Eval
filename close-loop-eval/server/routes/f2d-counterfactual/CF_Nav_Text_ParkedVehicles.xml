@@ -1,0 +1,83 @@
+<routes>
+  <!--
+    Nav-text ablation (failure mode 3: lacks spatial awareness / gap judgment).
+    Run these with SIMLINGO_NAV_MODE=command so the model gets a text instruction
+    instead of a target waypoint, testing whether the "pushes through / doesn't
+    switch lane enough" behaviour around parked vehicles on the left is driven by
+    over-conditioning on the input waypoint.
+
+    Routes are the unmodified F2D parked-vehicle cases (ids preserved for traceability):
+      4   Base_BadParking_0004      (ParkedObstacle)
+      25  Base_CustomObstacles_0025 (ParkedObstacle)
+      5   Base_BadParking_0005      (ParkedObstacleTwoWays)
+      8   Base_BadParking_0008      (ParkedObstacleTwoWays)
+  -->
+  <route id="4" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="1091.0" y="-98.9" z="148.4"/>
+      <position x="892.9" y="-438.9" z="148.8"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ParkedObstacle_0" type="ParkedObstacle">
+        <distance value="80"/>
+        <direction value="left"/>
+        <trigger_point x="993.6" y="-285.7" z="148.5" yaw="239.4"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="25" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="3356.9" y="5533.9" z="169.9"/>
+      <position x="3098.0" y="5550.4" z="167.5"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ParkedObstacle_0" type="ParkedObstacle">
+        <distance value="80"/>
+        <direction value="left"/>
+        <trigger_point x="3274.0" y="5535.3" z="169.7" yaw="179.0"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="5" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="6310.8" y="5495.2" z="170.3"/>
+      <position x="6314.3" y="5271.5" z="171.4"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ParkedObstacleTwoWays_0" type="ParkedObstacleTwoWays">
+        <distance value="60"/>
+        <frequency from="40" to="40"/>
+        <trigger_point x="6311.1" y="5475.7" z="170.4" yaw="-89.1"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="8" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-4086.7" y="5740.1" z="174.8"/>
+      <position x="-3938.4" y="5741.4" z="172.7"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="ParkedObstacleTwoWays_0" type="ParkedObstacleTwoWays">
+        <distance value="50"/>
+        <frequency from="30" to="30"/>
+        <trigger_point x="-4070.7" y="5740.3" z="174.6" yaw="0.5"/>
+      </scenario>
+    </scenarios>
+  </route>
+</routes>

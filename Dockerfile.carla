@@ -1,0 +1,106 @@
+# CARLA 0.9.15 Simulator Runtime Image
+#
+# This is a minimal runtime image for running CARLA 0.9.15.
+# The CARLA files are mounted from a shared volume at runtime.
+#
+# Build:
+#   docker build -f Dockerfile.carla -t pushkalm11/carla-vla:carla-simulator .
+#
+# Run (idle container; start CARLA when needed):
+#   docker run --rm -it --gpus all --net=host \
+#     -v /path/to/carla-sim:/carla \
+#     pushkalm11/carla-vla:carla-simulator bash
+#   docker exec <id> /carla/CarlaUE4.sh --carla-world-port=15180 --carla-streaming-port=4321 -opengl -nosound
+
+ARG CUDA_VERSION=12.2.2
+FROM docker.io/nvidia/cuda:${CUDA_VERSION}-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=en_US.UTF-8 \
+    LC_ALL=en_US.UTF-8 \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=all \
+    VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+
+# Install runtime dependencies for CARLA
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        ffmpeg \
+        git \
+        vim \
+        make \
+        wget \
+        tmux \
+        python3-pip \
+        libglib2.0-0 \
+        libgl1 \
+        libomp5 \
+        libpng16-16 \
+        libjpeg8 \
+        libtiff5 \
+        libsdl2-2.0-0 \
+        libvulkan1 \
+        libx11-6 \
+        libxext6 \
+        libxrender1 \
+        net-tools \
+        xdg-user-dirs \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# Install Vulkan drivers
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        vulkan-tools \
+        libvulkan-dev \
+        libegl1 \
+        iproute2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ensure NVIDIA Vulkan ICD is discoverable by default in-container
+RUN mkdir -p /etc/vulkan/icd.d /usr/share/vulkan/icd.d \
+    && printf '%s\n' \
+'{' \
+'  "file_format_version": "1.0.0",' \
+'  "ICD": {' \
+'    "library_path": "libGLX_nvidia.so.0",' \
+'    "api_version": "1.3.0"' \
+'  }' \
+'}' > /etc/vulkan/icd.d/nvidia_icd.json \
+    && cp /etc/vulkan/icd.d/nvidia_icd.json /usr/share/vulkan/icd.d/nvidia_icd.json
+
+# Create carla user (non-root for security)
+RUN useradd -m -s /bin/bash carla
+
+# Install conda/miniconda
+RUN curl -fsSL https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -o /tmp/miniconda.sh \
+&& bash /tmp/miniconda.sh -b -p /opt/conda \
+&& rm /tmp/miniconda.sh
+
+ENV PATH=/opt/conda/bin:$PATH
+# RUN chown -R carla:carla /opt/conda
+
+RUN printf '%s\n' \
+    'channel_priority: strict' \
+    'channels:' \
+    '  - conda-forge' \
+    > /opt/conda/.condarc
+
+# Create the carla-garage conda env from the yaml
+COPY garage-env.yml /tmp/garage-env.yml
+RUN conda env create -f /tmp/garage-env.yml && conda clean -afy
+RUN rm /tmp/garage-env.yml
+
+# Set the carla-garage conda env as default shell env
+ENV PATH=/opt/conda/envs/carla-garage/bin:$PATH \
+    CONDA_DEFAULT_ENV=carla-garage
+
+# Set working directory
+WORKDIR /carla
+
+# Switch to carla user
+USER carla
+
+# Idle by default; start CARLA manually (see docker-compose.carla.yml comments).
+ENTRYPOINT []
+CMD ["sleep", "infinity"]

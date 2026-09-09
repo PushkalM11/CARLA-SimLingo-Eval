@@ -1,0 +1,188 @@
+# Close-loop — FAIL2DRIVE commentator sweep, wave 1: splits 1-5 on GPUs 0-4
+# (deploy-only; no script changes).
+#
+# Five garage+simlingo PAIRS, one per GPU. Each simlingo shares its garage's network
+# namespace (network_mode: "service:f2d-garage-N"), so inside a pair the agent still
+# reaches the model at 127.0.0.1:9911 and CARLA at localhost:16180 exactly as with host
+# networking — BUT each pair is its own namespace, so all pairs reuse the SAME default
+# ports (9911 / 16180 / 8000) with no collisions and no port math. Container names are
+# f2d-* so they never clash with leftover b2d garage-N/simlingo-N containers.
+#
+# The 200-route fail2drive set is 10 splits (server/routes/fail2drive-split/split_NN.xml,
+# round-robin over the sorted source files so scenario families spread evenly):
+#
+#   GPU 0  f2d-garage-1 / f2d-simlingo-1  -> split 1
+#   GPU 1  f2d-garage-2 / f2d-simlingo-2  -> split 2
+#   GPU 2  f2d-garage-3 / f2d-simlingo-3  -> split 3
+#   GPU 3  f2d-garage-4 / f2d-simlingo-4  -> split 4
+#   GPU 4  f2d-garage-5 / f2d-simlingo-5  -> split 5
+#
+# Splits 6-10 run via docker-compose.f2d-commentator-2.yml (GPUs 0-4 of node 2 — each
+# node is its own Docker daemon and numbers its GPUs from 0). All splits share
+# ONE output tree — route ids are globally unique, so nothing collides:
+#   close-loop-eval/outputs/simlingo_f2d_commentator/{res,logs,frames}
+# (RESUME=1 makes reruns skip already-scored routes). Each garage runs its split, then
+# exits; the paired simlingo stays up (compose down to stop everything).
+#
+# Prereqs (same as the single-GPU files): images built/pulled, simlingo checkpoint
+# cloned, optional keys.env, fail2drive (f2d_carla + fail2drive_split) at ../fail2drive.
+#
+# Launch this wave:
+#   docker compose -f close-loop-eval/docker-compose.f2d-commentator-1.yml up -d
+#   docker compose -f close-loop-eval/docker-compose.f2d-commentator-1.yml logs -f f2d-garage-1
+#   docker compose -f close-loop-eval/docker-compose.f2d-commentator-1.yml down
+#
+# GPU note: f2d-garage-N (CARLA) and f2d-simlingo-N (VLA) both pin the same GPU and
+# share it, exactly like the single-GPU setup shares GPU 0 today.
+
+name: vla-carla-f2d
+
+# --- shared garage bits (identical across all 5 garages) ---------------------
+x-garage-env: &garage-env
+  - CARLA_ROOT=/carla
+  - WORK_DIR=/workspace/carla-garage
+  - LEADERBOARD_ROOT=/workspace/carla-garage/leaderboard_autopilot
+  - SCENARIO_RUNNER_ROOT=/workspace/carla-garage/scenario_runner_autopilot
+  - PYTHONPATH=/carla/PythonAPI/carla:/workspace/carla-garage/scenario_runner_autopilot:/workspace/carla-garage/leaderboard_autopilot:/workspace/carla-garage:/workspace/carla-garage/team_code:/workspace/close-loop-eval/clients:/workspace/close-loop-eval/server
+  - CHALLENGE_TRACK_CODENAME=MAP
+  - NVIDIA_DRIVER_CAPABILITIES=all
+  - VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+  - XDG_RUNTIME_DIR=/tmp
+  # Loopback within the pair's shared namespace (default ports; no per-instance offset).
+  - INFERENCE_HOST=127.0.0.1
+  - INFERENCE_PORT=9911
+
+x-garage-volumes: &garage-volumes
+  - ../../carla-sim:/carla
+  - ../../carla-garage:/workspace/carla-garage
+  - ../../close-loop-eval:/workspace/close-loop-eval
+  - ../../fail2drive:/workspace/fail2drive
+  - ../../bench2drive:/workspace/bench2drive
+
+x-garage-base: &garage-base
+  build:
+    context: ./../../
+    dockerfile: Dockerfile.carla
+  image: docker.io/pushkalm11/carla-vla:carla-autopilot
+  userns_mode: "keep-id:uid=1000,gid=1000"
+  working_dir: /workspace/close-loop-eval/server
+  environment: *garage-env
+  volumes: *garage-volumes
+
+# --- shared simlingo bits (identical across all 5 simlingos) -----------------
+x-simlingo-env: &simlingo-env
+  - CUDA_HOME=/usr/local/cuda
+  - NVIDIA_DRIVER_CAPABILITIES=all
+  - HF_HOME=/cache/huggingface
+  - TORCH_HOME=/cache/torch
+  - PYTHONPATH=/workspace/close-loop-eval/clients:/workspace/close-loop-eval/clients/simlingo:/workspace/simlingo:/workspace/simlingo/team_code:/workspace/simlingo/scenario_runner_autopilot/srunner/tests/carla_mocks
+  - INFERENCE_HOST=127.0.0.1
+  - INFERENCE_PORT=9911
+  - SIMLINGO_CKPT_PATH=/workspace/simlingo/simlingo_checkpoint/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt
+  - SIMLINGO_HYDRA_CONFIG=
+  - SIMLINGO_NAV_MODE=target_point
+  - SIMLINGO_USE_COT=1
+  - SIMLINGO_PRETRAINED_DIR=/workspace/simlingo/pretrained
+
+x-simlingo-volumes: &simlingo-volumes
+  - ./../../simlingo:/workspace/simlingo
+  - ./../../close-loop-eval:/workspace/close-loop-eval
+  - simlingo-hf-cache:/cache
+
+x-simlingo-base: &simlingo-base
+  build:
+    context: ./../../
+    dockerfile: Dockerfile.simlingo
+    args:
+      CUDA_IMAGE_TAG: 12.1.1-devel-ubuntu22.04
+      SKIP_FLASH_ATTN: 0
+  image: docker.io/pushkalm11/carla-vla:simlingo
+  env_file:
+    - path: ./../../keys.env
+      required: false
+  working_dir: /workspace/close-loop-eval/clients/simlingo
+  environment: *simlingo-env
+  volumes: *simlingo-volumes
+  entrypoint:
+    - /opt/conda/envs/simlingo/bin/python
+    - /workspace/close-loop-eval/clients/simlingo/inference.py
+  command: []
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "50m"
+      max-file: "3"
+
+services:
+  # ===== GPU 0 : split 1 =================================================
+  f2d-garage-1:
+    <<: *garage-base
+    container_name: f2d-garage-1
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['0'], capabilities: [gpu] }] } } }
+    command: ["bash", "-lc", "/workspace/close-loop-eval/server/scripts/run_simlingo_f2d_commentator.sh 1"]
+  f2d-simlingo-1:
+    <<: *simlingo-base
+    container_name: f2d-simlingo-1
+    network_mode: "service:f2d-garage-1"
+    depends_on: [f2d-garage-1]
+    restart: "unless-stopped"
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['0'], capabilities: [gpu] }] } } }
+
+  # ===== GPU 1 : split 2 =================================================
+  f2d-garage-2:
+    <<: *garage-base
+    container_name: f2d-garage-2
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['1'], capabilities: [gpu] }] } } }
+    command: ["bash", "-lc", "/workspace/close-loop-eval/server/scripts/run_simlingo_f2d_commentator.sh 2"]
+  f2d-simlingo-2:
+    <<: *simlingo-base
+    container_name: f2d-simlingo-2
+    network_mode: "service:f2d-garage-2"
+    depends_on: [f2d-garage-2]
+    restart: "unless-stopped"
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['1'], capabilities: [gpu] }] } } }
+
+  # ===== GPU 2 : split 3 =================================================
+  f2d-garage-3:
+    <<: *garage-base
+    container_name: f2d-garage-3
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['2'], capabilities: [gpu] }] } } }
+    command: ["bash", "-lc", "/workspace/close-loop-eval/server/scripts/run_simlingo_f2d_commentator.sh 3"]
+  f2d-simlingo-3:
+    <<: *simlingo-base
+    container_name: f2d-simlingo-3
+    network_mode: "service:f2d-garage-3"
+    depends_on: [f2d-garage-3]
+    restart: "unless-stopped"
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['2'], capabilities: [gpu] }] } } }
+
+  # ===== GPU 3 : split 4 =================================================
+  f2d-garage-4:
+    <<: *garage-base
+    container_name: f2d-garage-4
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['3'], capabilities: [gpu] }] } } }
+    command: ["bash", "-lc", "/workspace/close-loop-eval/server/scripts/run_simlingo_f2d_commentator.sh 4"]
+  f2d-simlingo-4:
+    <<: *simlingo-base
+    container_name: f2d-simlingo-4
+    network_mode: "service:f2d-garage-4"
+    depends_on: [f2d-garage-4]
+    restart: "unless-stopped"
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['3'], capabilities: [gpu] }] } } }
+
+  # ===== GPU 4 : split 5 =================================================
+  f2d-garage-5:
+    <<: *garage-base
+    container_name: f2d-garage-5
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['4'], capabilities: [gpu] }] } } }
+    command: ["bash", "-lc", "/workspace/close-loop-eval/server/scripts/run_simlingo_f2d_commentator.sh 5"]
+  f2d-simlingo-5:
+    <<: *simlingo-base
+    container_name: f2d-simlingo-5
+    network_mode: "service:f2d-garage-5"
+    depends_on: [f2d-garage-5]
+    restart: "unless-stopped"
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ['4'], capabilities: [gpu] }] } } }
+
+volumes:
+  simlingo-hf-cache:

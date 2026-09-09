@@ -1,0 +1,116 @@
+# Four independent SimLingo trajectory-head-dropout cases, one pair per GPU.
+# Start: docker compose -f close-loop-eval/docker-compose/simlingo-dropout-parallel.yml up --build
+
+name: vla-carla-dropout-parallel
+
+x-garage-env: &garage-env
+  CARLA_ROOT: /carla
+  WORK_DIR: /workspace/carla-garage
+  LEADERBOARD_ROOT: /workspace/carla-garage/leaderboard_autopilot
+  SCENARIO_RUNNER_ROOT: /workspace/carla-garage/scenario_runner_autopilot
+  PYTHONPATH: /carla/PythonAPI/carla:/workspace/carla-garage/scenario_runner_autopilot:/workspace/carla-garage/leaderboard_autopilot:/workspace/carla-garage:/workspace/carla-garage/team_code:/workspace/close-loop-eval/clients:/workspace/close-loop-eval/server
+  CHALLENGE_TRACK_CODENAME: MAP
+  NVIDIA_DRIVER_CAPABILITIES: all
+  VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/nvidia_icd.json
+  XDG_RUNTIME_DIR: /tmp
+  INFERENCE_HOST: 127.0.0.1
+  INFERENCE_PORT: "9911"
+  RESUME: "${RESUME:-1}"
+  CLOSE_LOOP_REPLAN_INTERVAL_S: "${CLOSE_LOOP_REPLAN_INTERVAL_S:-1.0}"
+
+x-garage-base: &garage-base
+  build: { context: ./../../, dockerfile: Dockerfile.carla }
+  image: docker.io/pushkalm11/carla-vla:carla-autopilot
+  userns_mode: "keep-id:uid=1000,gid=1000"
+  working_dir: /workspace/close-loop-eval/server
+  volumes: [../../carla-sim:/carla, ../../carla-garage:/workspace/carla-garage, ../../close-loop-eval:/workspace/close-loop-eval, ../../fail2drive:/workspace/fail2drive, ../../bench2drive:/workspace/bench2drive]
+
+x-simlingo-env: &simlingo-env
+  CUDA_HOME: /usr/local/cuda
+  NVIDIA_DRIVER_CAPABILITIES: all
+  HF_HOME: /cache/huggingface
+  TORCH_HOME: /cache/torch
+  PYTHONPATH: /workspace/close-loop-eval/clients:/workspace/close-loop-eval/clients/simlingo:/workspace/simlingo:/workspace/simlingo/team_code:/workspace/simlingo/scenario_runner_autopilot/srunner/tests/carla_mocks
+  INFERENCE_HOST: 127.0.0.1
+  INFERENCE_PORT: "9911"
+  SIMLINGO_CKPT_PATH: /workspace/simlingo/simlingo_checkpoint/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt
+  SIMLINGO_HYDRA_CONFIG: ""
+  SIMLINGO_NAV_MODE: target_point
+  SIMLINGO_USE_COT: "1"
+  SIMLINGO_PRETRAINED_DIR: /workspace/simlingo/pretrained
+
+x-simlingo-base: &simlingo-base
+  build:
+    context: ./../../
+    dockerfile: Dockerfile.simlingo
+    args: { CUDA_IMAGE_TAG: 12.1.1-devel-ubuntu22.04, SKIP_FLASH_ATTN: 0 }
+  image: docker.io/pushkalm11/carla-vla:simlingo-dropout
+  env_file:
+    - path: ./../../keys.env
+      required: false
+  working_dir: /workspace/close-loop-eval/clients/simlingo
+  volumes: [./../../simlingo:/workspace/simlingo, ./../../close-loop-eval:/workspace/close-loop-eval, simlingo-hf-cache:/cache]
+  entrypoint: [/opt/conda/envs/simlingo/bin/python, /workspace/close-loop-eval/clients/simlingo/trajectory-gen/dropout/inference.py]
+  command: []
+  logging: { driver: json-file, options: { max-size: 50m, max-file: "3" } }
+
+services:
+  garage-dropout-0:
+    <<: *garage-base
+    container_name: garage-dropout-0
+    environment: { <<: *garage-env, NVIDIA_VISIBLE_DEVICES: "0" }
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["0"], capabilities: [gpu] }] } } }
+    command: [bash, -lc, /workspace/close-loop-eval/server/scripts/expt_simlingo_dropout_mlp.sh 0]
+  simlingo-dropout-0:
+    <<: *simlingo-base
+    container_name: simlingo-dropout-0
+    environment: { <<: *simlingo-env, NVIDIA_VISIBLE_DEVICES: "0" }
+    network_mode: service:garage-dropout-0
+    depends_on: [garage-dropout-0]
+    restart: unless-stopped
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["0"], capabilities: [gpu] }] } } }
+  garage-dropout-1:
+    <<: *garage-base
+    container_name: garage-dropout-1
+    environment: { <<: *garage-env, NVIDIA_VISIBLE_DEVICES: "1" }
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["1"], capabilities: [gpu] }] } } }
+    command: [bash, -lc, /workspace/close-loop-eval/server/scripts/expt_simlingo_dropout_mlp.sh 1]
+  simlingo-dropout-1:
+    <<: *simlingo-base
+    container_name: simlingo-dropout-1
+    environment: { <<: *simlingo-env, NVIDIA_VISIBLE_DEVICES: "1" }
+    network_mode: service:garage-dropout-1
+    depends_on: [garage-dropout-1]
+    restart: unless-stopped
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["1"], capabilities: [gpu] }] } } }
+  garage-dropout-2:
+    <<: *garage-base
+    container_name: garage-dropout-2
+    environment: { <<: *garage-env, NVIDIA_VISIBLE_DEVICES: "2" }
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["2"], capabilities: [gpu] }] } } }
+    command: [bash, -lc, /workspace/close-loop-eval/server/scripts/expt_simlingo_dropout_mlp.sh 2]
+  simlingo-dropout-2:
+    <<: *simlingo-base
+    container_name: simlingo-dropout-2
+    environment: { <<: *simlingo-env, NVIDIA_VISIBLE_DEVICES: "2" }
+    network_mode: service:garage-dropout-2
+    depends_on: [garage-dropout-2]
+    restart: unless-stopped
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["2"], capabilities: [gpu] }] } } }
+  garage-dropout-3:
+    <<: *garage-base
+    container_name: garage-dropout-3
+    environment: { <<: *garage-env, NVIDIA_VISIBLE_DEVICES: "3" }
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["3"], capabilities: [gpu] }] } } }
+    command: [bash, -lc, /workspace/close-loop-eval/server/scripts/expt_simlingo_dropout_mlp.sh 3]
+  simlingo-dropout-3:
+    <<: *simlingo-base
+    container_name: simlingo-dropout-3
+    environment: { <<: *simlingo-env, NVIDIA_VISIBLE_DEVICES: "3" }
+    network_mode: service:garage-dropout-3
+    depends_on: [garage-dropout-3]
+    restart: unless-stopped
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, device_ids: ["3"], capabilities: [gpu] }] } } }
+
+volumes:
+  simlingo-hf-cache:

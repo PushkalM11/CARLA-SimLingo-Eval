@@ -1,0 +1,52 @@
+<routes>
+  <!--
+    Counterfactual #1: pedestrian only, NO occluding roadside object.
+    Tests whether SimLingo still (mis)behaves around a pedestrian when the
+    "carla cola" / parked-car occluder is removed.
+
+    Route 210 (tall ped)  : derived from Base_Animals_0081 (DynamicObjectCrossing).
+                            blocker_z sinks the vendingmachine ("carla cola") below
+                            the road -> invisible, walker geometry unchanged.
+    Route 211 (small ped) : derived from Base_Animals_0077 (originally
+                            ParkingCrossingPedestrian, whose parked car is hardcoded).
+                            Converted to DynamicObjectCrossing so the occluder can be
+                            sunk out of view; same town/waypoints/trigger/direction,
+                            small walker 0048 preserved.
+  -->
+  <route id="210" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-1768.3" y="-899.9" z="153.5"/>
+      <position x="-1671.2" y="-820.7" z="153.0"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-1705.6" y="-867.4" z="153.1" yaw="41.8"/>
+        <walker value="walker.pedestrian.0019"/>
+        <blocker_z value="-5.0"/>
+      </scenario>
+    </scenarios>
+  </route>
+  <route id="211" town="Town13">
+    <weathers>
+      <weather route_percentage="0" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+      <weather route_percentage="100" cloudiness="10.0" precipitation="0.0" precipitation_deposits="0.0" wetness="0.0" wind_intensity="5.0" sun_azimuth_angle="220.0" sun_altitude_angle="45.0" fog_density="2.0" fog_distance="0.75" fog_falloff="0.25" scattering_intensity="1.0" mie_scattering_scale="0.0"/>
+    </weathers>
+    <waypoints>
+      <position x="-4135.4" y="5614.5" z="173.5"/>
+      <position x="-4270.6" y="5612.6" z="174.9"/>
+    </waypoints>
+    <scenarios>
+      <scenario name="DynamicObjectCrossing_0" type="DynamicObjectCrossing">
+        <direction value="right"/>
+        <trigger_point x="-4200.4" y="5613.6" z="174.2" yaw="180.8"/>
+        <walker value="walker.pedestrian.0048"/>
+        <blocker_z value="-5.0"/>
+      </scenario>
+    </scenarios>
+  </route>
+</routes>
