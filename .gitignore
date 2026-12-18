@@ -12,3 +12,4 @@ keys.env
 *.py[cod]
 .vscode/
 .idea/
+.DS_Store
